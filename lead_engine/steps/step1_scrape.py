@@ -100,6 +100,7 @@ def run() -> list:
         "minDelay": 8,
         "maxDelay": 45,
         "stopOnRateLimit": False,
+        "timeoutSecs": ACTOR_TIMEOUT_SECS,  # Pass timeout via input as a fallback
         "proxy": {
             "useApifyProxy": True,
             "apifyProxyGroups": ["RESIDENTIAL"],
