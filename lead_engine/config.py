@@ -30,7 +30,7 @@ WEIGHT_MODEL = "claude-haiku-4-5-20251001"
 # --- Targets ---
 TARGET_INDIAN = 20
 TARGET_KERALA = 20
-SCRAPE_COUNT = 200
+SCRAPE_COUNT = 100
 MIN_ICP_SCORE = 30
 
 # --- Google Sheet tab and columns ---

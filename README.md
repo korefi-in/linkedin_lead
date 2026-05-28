@@ -396,15 +396,20 @@ python recover_profile.py "https://www.linkedin.com/in/username" DoorDash UberEa
 
 ## GitHub Actions (CI/CD)
 
-The workflow (`.github/workflows/lead_pipeline.yml`) runs the pipeline **5 times daily**:
+The workflow (`.github/workflows/lead_pipeline.yml`) runs the pipeline **10 times daily** (100 profiles per run = 1000 profiles/day total):
 
-| Run | Schedule | Behavior |
-|-----|----------|----------|
-| Run 1 | 00:05 AM IST (18:35 UTC) | Triggered by cron |
-| Run 2 | ~5 min after Run 1 completes | Triggered by `needs: run-1` + 5min sleep |
-| Run 3 | ~5 min after Run 2 completes | Triggered by `needs: run-2` + 5min sleep |
-| Run 4 | ~5 min after Run 3 completes | Triggered by `needs: run-3` + 5min sleep |
-| Run 5 | ~5 min after Run 4 completes | Triggered by `needs: run-4` + 5min sleep |
+| Run | Schedule | Approx. start (IST) |
+|-----|----------|------|
+| Run 1 | Cron trigger | 00:05 AM |
+| Run 2 | 5 min after Run 1 | ~01:35 AM |
+| Run 3 | 5 min after Run 2 | ~03:05 AM |
+| Run 4 | 5 min after Run 3 | ~04:35 AM |
+| Run 5 | 5 min after Run 4 | ~06:05 AM |
+| Run 6 | 5 min after Run 5 | ~07:35 AM |
+| Run 7 | 5 min after Run 6 | ~09:05 AM |
+| Run 8 | 5 min after Run 7 | ~10:35 AM |
+| Run 9 | 5 min after Run 8 | ~12:05 PM |
+| Run 10 | 5 min after Run 9 | ~01:35 PM |
 
 If any run fails (after 2 retry attempts), subsequent runs are skipped. Each run wraps `python main.py` with `nick-fields/retry@v3` — if the pipeline fails, it retries once automatically (per-attempt timeout: 165 min). Each run's `pipeline.log` is uploaded as a GitHub artifact (14-day retention).
 
