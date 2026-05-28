@@ -1,0 +1,7 @@
+anthropic
+apify-client
+pymongo[srv]
+gspread
+google-auth
+python-dotenv
+requests
