@@ -109,10 +109,22 @@ def run() -> list:
     # Start actor and block until completion (up to ACTOR_TIMEOUT_SECS)
     logger.info("Starting Apify actor (timeout: %ds).", ACTOR_TIMEOUT_SECS)
     try:
-        run_info = client.actor(APIFY_ACTOR_ID).call(
-            run_input=actor_input,
-            timeout_secs=ACTOR_TIMEOUT_SECS,
-        )
+        try:
+            run_info = client.actor(APIFY_ACTOR_ID).call(
+                run_input=actor_input,
+                timeout_secs=ACTOR_TIMEOUT_SECS,
+            )
+        except TypeError as te:
+            # Newer apify-client versions don't accept timeout_secs on call().
+            # Fall back to calling without it — the actor's server-side default timeout applies.
+            if "timeout_secs" in str(te) or "unexpected keyword" in str(te):
+                logger.warning(
+                    "apify-client doesn't accept timeout_secs — calling without it. "
+                    "Actor will use its default Apify timeout."
+                )
+                run_info = client.actor(APIFY_ACTOR_ID).call(run_input=actor_input)
+            else:
+                raise
     except Exception as e:
         raise ScraperException(f"Apify actor call failed: {e}")
 
