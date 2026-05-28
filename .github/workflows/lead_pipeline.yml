@@ -2,15 +2,15 @@ name: Lead Generation Pipeline
 
 on:
   schedule:
-    # 20:30 UTC = 02:00 AM IST. First run starts here.
-    - cron: "30 20 * * *"
+    # 18:35 UTC = 00:05 AM IST. First run starts here.
+    - cron: "35 18 * * *"
   workflow_dispatch:  # allow manual triggering from the Actions tab
 
 jobs:
   run-1:
-    name: Pipeline run 1 of 3
+    name: Pipeline run 1 of 5
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 355
     defaults:
       run:
         working-directory: lead_engine
@@ -26,7 +26,12 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run pipeline
+      - name: Run pipeline (with retry)
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 165
+          max_attempts: 2
+          command: cd lead_engine && python main.py
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -36,7 +41,6 @@ jobs:
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           LINKEDIN_COOKIES_JSON: ${{ secrets.LINKEDIN_COOKIES_JSON }}
-        run: python main.py
 
       - name: Upload run-1 log
         if: always()
@@ -47,10 +51,10 @@ jobs:
           retention-days: 14
 
   run-2:
-    name: Pipeline run 2 of 3
-    needs: run-1  # only runs if run-1 succeeds
+    name: Pipeline run 2 of 5
+    needs: run-1
     runs-on: ubuntu-latest
-    timeout-minutes: 360  # 1hr sleep + 5hr pipeline buffer
+    timeout-minutes: 355
     defaults:
       run:
         working-directory: lead_engine
@@ -66,10 +70,15 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Wait 1 hour before starting run 2
-        run: sleep 3600
+      - name: Wait 5 minutes before starting run 2
+        run: sleep 300
 
-      - name: Run pipeline
+      - name: Run pipeline (with retry)
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 165
+          max_attempts: 2
+          command: cd lead_engine && python main.py
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -79,7 +88,6 @@ jobs:
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           LINKEDIN_COOKIES_JSON: ${{ secrets.LINKEDIN_COOKIES_JSON }}
-        run: python main.py
 
       - name: Upload run-2 log
         if: always()
@@ -90,10 +98,10 @@ jobs:
           retention-days: 14
 
   run-3:
-    name: Pipeline run 3 of 3
-    needs: run-2  # only runs if run-2 succeeds
+    name: Pipeline run 3 of 5
+    needs: run-2
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 355
     defaults:
       run:
         working-directory: lead_engine
@@ -109,10 +117,15 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Wait 1 hour before starting run 3
-        run: sleep 3600
+      - name: Wait 5 minutes before starting run 3
+        run: sleep 300
 
-      - name: Run pipeline
+      - name: Run pipeline (with retry)
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 165
+          max_attempts: 2
+          command: cd lead_engine && python main.py
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -122,12 +135,105 @@ jobs:
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           LINKEDIN_COOKIES_JSON: ${{ secrets.LINKEDIN_COOKIES_JSON }}
-        run: python main.py
 
       - name: Upload run-3 log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pipeline-log-run3-${{ github.run_id }}
+          path: lead_engine/pipeline.log
+          retention-days: 14
+
+  run-4:
+    name: Pipeline run 4 of 5
+    needs: run-3
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    defaults:
+      run:
+        working-directory: lead_engine
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: lead_engine/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Wait 5 minutes before starting run 4
+        run: sleep 300
+
+      - name: Run pipeline (with retry)
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 165
+          max_attempts: 2
+          command: cd lead_engine && python main.py
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          LINKEDIN_USER_AGENT: ${{ secrets.LINKEDIN_USER_AGENT }}
+          SIGNALHIRE_API_KEY: ${{ secrets.SIGNALHIRE_API_KEY }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          LINKEDIN_COOKIES_JSON: ${{ secrets.LINKEDIN_COOKIES_JSON }}
+
+      - name: Upload run-4 log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-log-run4-${{ github.run_id }}
+          path: lead_engine/pipeline.log
+          retention-days: 14
+
+  run-5:
+    name: Pipeline run 5 of 5
+    needs: run-4
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    defaults:
+      run:
+        working-directory: lead_engine
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: lead_engine/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Wait 5 minutes before starting run 5
+        run: sleep 300
+
+      - name: Run pipeline (with retry)
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 165
+          max_attempts: 2
+          command: cd lead_engine && python main.py
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          LINKEDIN_USER_AGENT: ${{ secrets.LINKEDIN_USER_AGENT }}
+          SIGNALHIRE_API_KEY: ${{ secrets.SIGNALHIRE_API_KEY }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          LINKEDIN_COOKIES_JSON: ${{ secrets.LINKEDIN_COOKIES_JSON }}
+
+      - name: Upload run-5 log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-log-run5-${{ github.run_id }}
           path: lead_engine/pipeline.log
           retention-days: 14

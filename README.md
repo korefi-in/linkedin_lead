@@ -396,15 +396,17 @@ python recover_profile.py "https://www.linkedin.com/in/username" DoorDash UberEa
 
 ## GitHub Actions (CI/CD)
 
-The workflow (`.github/workflows/lead_pipeline.yml`) runs the pipeline **3 times daily**:
+The workflow (`.github/workflows/lead_pipeline.yml`) runs the pipeline **5 times daily**:
 
 | Run | Schedule | Behavior |
 |-----|----------|----------|
-| Run 1 | 02:00 IST (20:30 UTC) | Triggered by cron |
-| Run 2 | ~1 hour after Run 1 completes | Triggered by `needs: run-1` + 1hr sleep |
-| Run 3 | ~1 hour after Run 2 completes | Triggered by `needs: run-2` + 1hr sleep |
+| Run 1 | 00:05 AM IST (18:35 UTC) | Triggered by cron |
+| Run 2 | ~5 min after Run 1 completes | Triggered by `needs: run-1` + 5min sleep |
+| Run 3 | ~5 min after Run 2 completes | Triggered by `needs: run-2` + 5min sleep |
+| Run 4 | ~5 min after Run 3 completes | Triggered by `needs: run-3` + 5min sleep |
+| Run 5 | ~5 min after Run 4 completes | Triggered by `needs: run-4` + 5min sleep |
 
-If any run fails, subsequent runs are skipped. Each run's `pipeline.log` is uploaded as a GitHub artifact (14-day retention).
+If any run fails (after 2 retry attempts), subsequent runs are skipped. Each run wraps `python main.py` with `nick-fields/retry@v3` — if the pipeline fails, it retries once automatically (per-attempt timeout: 165 min). Each run's `pipeline.log` is uploaded as a GitHub artifact (14-day retention).
 
 ### Required GitHub Secrets
 
