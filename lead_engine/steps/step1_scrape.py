@@ -129,17 +129,30 @@ def run() -> list:
     except Exception as e:
         raise ScraperException(f"Apify actor call failed: {e}")
 
-    status = (run_info or {}).get("status", "UNKNOWN")
-    logger.info("Actor finished with status: %s. Run ID: %s", status, (run_info or {}).get("id"))
+    # Normalize Pydantic Run object → dict so we can use dict access consistently.
+    # Newer apify-client returns Pydantic models; older versions return dicts.
+    if run_info is None:
+        run_dict = {}
+    elif hasattr(run_info, "model_dump"):
+        run_dict = run_info.model_dump(by_alias=True)  # Pydantic v2
+    elif hasattr(run_info, "dict"):
+        run_dict = run_info.dict(by_alias=True)  # Pydantic v1
+    elif isinstance(run_info, dict):
+        run_dict = run_info
+    else:
+        run_dict = {}
+
+    status = run_dict.get("status", "UNKNOWN")
+    logger.info("Actor finished with status: %s. Run ID: %s", status, run_dict.get("id"))
 
     if status == "TIMED-OUT":
         logger.warning("Actor timed out — fetching partial results from dataset.")
     elif status != "SUCCEEDED":
-        error_msg = (run_info or {}).get("errorMessage", "No error message.")
+        error_msg = run_dict.get("errorMessage") or run_dict.get("statusMessage") or "No error message."
         raise ScraperException(f"Actor run did not succeed. Status: {status}. Error: {error_msg}")
 
     # Fetch results
-    dataset_id = run_info.get("defaultDatasetId")
+    dataset_id = run_dict.get("defaultDatasetId") or run_dict.get("default_dataset_id")
     if not dataset_id:
         raise ScraperException("Actor run returned no defaultDatasetId.")
 
