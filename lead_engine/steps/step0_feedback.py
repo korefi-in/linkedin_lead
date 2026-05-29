@@ -54,6 +54,38 @@ SIGNAL_KEYS = [
     "industry_food_and_beverage",
 ]
 
+# Hard ceilings applied AFTER the LLM returns weights. Prevents over-fitting on
+# signals that happen to be common in the reference list but should stay low-impact.
+# Reference profiles all have verified 3PD and tend to be younger — without these
+# caps, the LLM keeps pushing 3PD and age weights up on every run.
+WEIGHT_CAPS = {
+    "third_party_delivery_listed": 0.08,
+    "age_under_45": 0.05,
+}
+
+
+def _clamp_weights(weights: dict) -> dict:
+    """Cap specific signals at their max value; redistribute excess to uncapped signals."""
+    clamped = dict(weights)
+    excess = 0.0
+
+    for signal, cap in WEIGHT_CAPS.items():
+        original = clamped.get(signal, 0)
+        if original > cap:
+            excess += original - cap
+            clamped[signal] = cap
+            logger.info("Clamped '%s' from %.4f to %.4f (cap).", signal, original, cap)
+
+    if excess > 0:
+        uncapped_signals = [s for s in SIGNAL_KEYS if s not in WEIGHT_CAPS]
+        uncapped_total = sum(clamped[s] for s in uncapped_signals)
+        if uncapped_total > 0:
+            for s in uncapped_signals:
+                clamped[s] += excess * (clamped[s] / uncapped_total)
+            logger.info("Redistributed %.4f excess weight to %d uncapped signals.", excess, len(uncapped_signals))
+
+    return clamped
+
 
 def _update_weights_for_ethnicity(ethnicity: str):
     collection_name = f"{ethnicity}_reference"
@@ -90,9 +122,13 @@ def _update_weights_for_ethnicity(ethnicity: str):
         from utils.llm import LLMParseException
         raise LLMParseException(f"Weight total too far from 1.0: {total}")
 
-    normalised = {k: round(weights[k] / total, 6) for k in SIGNAL_KEYS}
-    db.set_weights(weights_collection, normalised)
-    logger.info("Weights updated for '%s': %s", ethnicity, normalised)
+    # Normalise to sum exactly to 1.0, then apply caps + redistribute excess
+    normalised = {k: weights[k] / total for k in SIGNAL_KEYS}
+    clamped = _clamp_weights(normalised)
+    final = {k: round(clamped[k], 6) for k in SIGNAL_KEYS}
+
+    db.set_weights(weights_collection, final)
+    logger.info("Weights updated for '%s': %s", ethnicity, final)
 
 
 # ---------------------------------------------------------------------------
