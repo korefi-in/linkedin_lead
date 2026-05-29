@@ -75,13 +75,17 @@ def run() -> list:
 
     _migrate_legacy_state()
 
-    # Pick a random URL for this run
-    selected = random.choice(SEARCH_URLS)
+    # Pick a URL for this run, weighted by each entry's `weight` field (default 1)
+    weights = [entry.get("weight", 1) for entry in SEARCH_URLS]
+    selected = random.choices(SEARCH_URLS, weights=weights, k=1)[0]
     url_id = selected["id"]
     selected_url = selected["url"]
     page = _get_url_state(url_id)
 
-    logger.info("Selected URL id=%s, page=%d: %s", url_id, page, selected_url)
+    logger.info(
+        "Selected URL id=%s (weight=%d), page=%d: %s",
+        url_id, selected.get("weight", 1), page, selected_url,
+    )
 
     try:
         cookies = load_linkedin_cookies()

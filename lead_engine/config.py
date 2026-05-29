@@ -51,11 +51,14 @@ ETHNICITY_INDIAN = "indian"
 ETHNICITY_KERALA = "kerala"
 
 # --- Apify search URL rotation ---
-# Each entry has a stable `id` (used as the key in scraper_state for page tracking)
-# and the actual `url`. To add more URLs, just append a new dict with a unique id.
+# Each entry has a stable `id` (used as the key in scraper_state for page tracking),
+# the actual `url`, and a `weight` controlling random selection probability.
+# Higher weight = picked more often. To bias toward a URL, increase its weight.
+# Default weight is 1 if omitted. To add more URLs, append a new dict with a unique id.
 SEARCH_URLS = [
     {
         "id": "broad_us",
+        "weight": 10,
         "url": "https://www.linkedin.com/sales/search/people?query=(recentSearchParam%3A(id%3A4345641913%2CdoLogHistory%3Atrue)%2Cfilters%3AList((type%3ACOMPANY_HEADCOUNT%2Cvalues%3AList((id%3AB%2Ctext%3A1-10%2CselectionType%3AINCLUDED)%2C(id%3AC%2Ctext%3A11-50%2CselectionType%3AINCLUDED)))%2C(type%3ACOMPANY_HEADQUARTERS%2Cvalues%3AList((id%3A103644278%2Ctext%3AUnited%2520States%2CselectionType%3AINCLUDED)))%2C(type%3AINDUSTRY%2Cvalues%3AList((id%3A3195%2Ctext%3AFood%2520%2526%2520Beverages%2CselectionType%3AINCLUDED)%2C(id%3A1339%2Ctext%3AFood%2520and%2520Beverage%2520Retail%2CselectionType%3AINCLUDED)%2C(id%3A2214%2Ctext%3AMobile%2520Food%2520Services%2CselectionType%3AINCLUDED)%2C(id%3A32%2Ctext%3ARestaurants%2CselectionType%3AINCLUDED)))%2C(type%3ACOMPANY_TYPE%2Cvalues%3AList((id%3AP%2Ctext%3APrivately%2520Held%2CselectionType%3AINCLUDED)))%2C(type%3ACURRENT_TITLE%2Cvalues%3AList((id%3A8%2Ctext%3AChief%2520Executive%2520Officer%2CselectionType%3AINCLUDED)%2C(id%3A35%2Ctext%3AFounder%2CselectionType%3AINCLUDED)%2C(id%3A103%2Ctext%3ACo-Founder%2CselectionType%3AINCLUDED)%2C(id%3A1%2Ctext%3AOwner%2CselectionType%3AINCLUDED)%2C(id%3A195%2Ctext%3ACo-Owner%2CselectionType%3AINCLUDED)%2C(id%3A154%2Ctext%3AManaging%2520Partner%2CselectionType%3AINCLUDED)%2C(id%3A16%2Ctext%3AManaging%2520Director%2CselectionType%3AINCLUDED)%2C(id%3A18%2Ctext%3APartner%2CselectionType%3AINCLUDED)%2C(id%3A11878%2Ctext%3ACo%2520Partner%2CselectionType%3AINCLUDED)))%2C(type%3APROFILE_LANGUAGE%2Cvalues%3AList((id%3Aen%2Ctext%3AEnglish%2CselectionType%3AINCLUDED)))%2C(type%3AREGION%2Cvalues%3AList((id%3A103644278%2Ctext%3AUnited%2520States%2CselectionType%3AINCLUDED)%2C(id%3A102095887%2Ctext%3ACalifornia%252C%2520United%2520States%2CselectionType%3AINCLUDED)%2C(id%3A101318387%2Ctext%3AFlorida%252C%2520United%2520States%2CselectionType%3AINCLUDED)%2C(id%3A102221843%2Ctext%3ANorth%2520America%2CselectionType%3AINCLUDED)%2C(id%3A90000070%2Ctext%3ANew%2520York%2520City%2520Metropolitan%2520Area%2CselectionType%3AINCLUDED)%2C(id%3A105080838%2Ctext%3ANew%2520York%252C%2520United%2520States%2CselectionType%3AINCLUDED)%2C(id%3A102748797%2Ctext%3ATexas%252C%2520United%2520States%2CselectionType%3AINCLUDED)%2C(id%3A90000084%2Ctext%3ASan%2520Francisco%2520Bay%2520Area%2CselectionType%3AINCLUDED)%2C(id%3A90000049%2Ctext%3ALos%2520Angeles%2520Metropolitan%2520Area%2CselectionType%3AINCLUDED)))))&sessionId=ZIrkZZQSTiqiIn7QTzu25Q%3D%3D&viewAllFilters=true",
     },
     {
