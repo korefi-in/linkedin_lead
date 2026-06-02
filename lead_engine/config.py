@@ -95,6 +95,7 @@ SEARCH_URLS = [
     },
     {
         "id": "restaurant_owner_title",
+        "weight": 5,
         "url": "https://www.linkedin.com/sales/search/people?query=(recentSearchParam%3A(id%3A5749177412%2CdoLogHistory%3Atrue)%2Cfilters%3AList((type%3ACOMPANY_HEADCOUNT%2Cvalues%3AList((id%3AB%2Ctext%3A1-10%2CselectionType%3AINCLUDED)%2C(id%3AC%2Ctext%3A11-50%2CselectionType%3AINCLUDED)))%2C(type%3ACOMPANY_TYPE%2Cvalues%3AList((id%3AP%2Ctext%3APrivately%2520Held%2CselectionType%3AINCLUDED)%2C(id%3AE%2Ctext%3ASelf%2520Employed%2CselectionType%3AINCLUDED)%2C(id%3AO%2Ctext%3ASelf%2520Owned%2CselectionType%3AINCLUDED)))%2C(type%3ACURRENT_TITLE%2Cvalues%3AList((id%3A19524%2Ctext%3ARestaurant%2520Owner%2CselectionType%3AINCLUDED)))%2C(type%3ACOMPANY_HEADQUARTERS%2Cvalues%3AList((id%3A103644278%2Ctext%3AUnited%2520States%2CselectionType%3AINCLUDED)))%2C(type%3AREGION%2Cvalues%3AList((id%3A103644278%2Ctext%3AUnited%2520States%2CselectionType%3AINCLUDED)))))&sessionId=dhjXEmaFSCO8PYwTO7wsKA%3D%3D",
     },
     {
