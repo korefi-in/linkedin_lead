@@ -396,12 +396,16 @@ python recover_profile.py "https://www.linkedin.com/in/username" DoorDash UberEa
 
 ## GitHub Actions (CI/CD)
 
-The workflow (`.github/workflows/lead_pipeline.yml`) runs the pipeline **2 times daily** (100 profiles per run = 200 profiles/day total):
+The workflow (`.github/workflows/lead_pipeline.yml`) runs the pipeline **4 times per weekday** (100 profiles per run = 400 profiles/weekday). Skips Saturday and Sunday IST.
+
+Cron: `35 18 * * 0-4` (Sun-Thu UTC = Mon-Fri delivery IST).
 
 | Run | Schedule | Approx. start (IST) |
 |-----|----------|------|
 | Run 1 | Cron trigger | 00:05 AM |
 | Run 2 | 5 min after Run 1 | ~01:35 AM |
+| Run 3 | 5 min after Run 2 | ~03:05 AM |
+| Run 4 | 5 min after Run 3 | ~04:35 AM |
 
 If any run fails (after 2 retry attempts), subsequent runs are skipped. Each run wraps `python main.py` with `nick-fields/retry@v3` — if the pipeline fails, it retries once automatically (per-attempt timeout: 165 min). Each run's `pipeline.log` is uploaded as a GitHub artifact (14-day retention).
 
